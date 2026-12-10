@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>İsim Şehir - Gölge & Kâğıt</title>
+  <style>
+    :root {
+      --card-bg: rgba(250, 247, 240, 0.94);
+      --card-border: rgba(180, 168, 148, 0.65);
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --input-bg: #fffdf9;
+      --shadow: 0 14px 34px rgba(15, 23, 42, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      color: var(--ink);
+      background-color: #1e293b;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      transition: background 0.45s ease;
+    }
+
+    /* KİŞİYE ÖZEL TEMA ARKA PLANLARI */
+    body[data-theme="soft-cream"] {
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(251, 191, 36, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(52, 211, 153, 0.2), transparent 45%),
+        linear-gradient(160deg, #f5efe2 0%, #ebe2d0 100%);
+    }
+
+    body[data-theme="pastel-sky"] {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(186, 230, 253, 0.75), transparent 50%),
+        radial-gradient(circle at 80% 75%, rgba(254, 205, 211, 0.65), transparent 50%),
+        linear-gradient(155deg, #e0f2fe 0%, #fce7f3 100%);
+    }
+
+    body[data-theme="sage-calm"] {
+      background-image:
+        radial-gradient(circle at 25% 15%, rgba(167, 243, 208, 0.55), transparent 45%),
+        linear-gradient(160deg, #d1fae5 0%, #e2e8f0 100%);
+    }
+
+    body[data-theme="night-slate"] {
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(59, 130, 246, 0.24), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(168, 85, 247, 0.2), transparent 45%),
+        linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
+    }
+
+    body[data-theme="floral-bugs"] {
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Ccircle cx='34' cy='34' r='9' fill='%23fbcfe8' stroke='%23ec4899' stroke-width='1.5'/%3E%3Ccircle cx='34' cy='21' r='6' fill='%23fef08a'/%3E%3Ccircle cx='34' cy='47' r='6' fill='%23fef08a'/%3E%3Ccircle cx='21' cy='34' r='6' fill='%23fef08a'/%3E%3Ccircle cx='47' cy='34' r='6' fill='%23fef08a'/%3E%3Ccircle cx='34' cy='34' r='4.5' fill='%23f59e0b'/%3E%3Cellipse cx='118' cy='108' rx='10' ry='13' fill='%23fda4af' stroke='%23e11d48' stroke-width='1.5'/%3E%3Cline x1='108' y1='108' x2='128' y2='108' stroke='%231f2937' stroke-width='1.5'/%3E%3Ccircle cx='114' cy='103' r='2' fill='%231f2937'/%3E%3Ccircle cx='122' cy='113' r='2' fill='%231f2937'/%3E%3Cpath d='M114 95 Q108 86 104 88 M122 95 Q128 86 132 88' stroke='%231f2937' stroke-width='1.4'/%3E%3Cpath d='M84 44 Q96 34 108 44 Q96 54 84 44 Z' fill='%23bbf7d0' stroke='%2310b981' stroke-width='1.4'/%3E%3Ccircle cx='52' cy='124' r='5' fill='%23fde68a' stroke='%23d97706' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(155deg, #ecfdf5 0%, #fdf2f8 100%);
+      background-size: 160px 160px, cover;
+    }
+
+    body[data-theme="cars-moto"] {
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='140' viewBox='0 0 220 140'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 94 H196' stroke='%2364748b' stroke-width='2' stroke-dasharray='8 8'/%3E%3Cpath d='M36 82 L48 64 H92 L112 82 H124 V92 H34 Z' fill='%2393c5fd' stroke='%231d4ed8' stroke-width='2'/%3E%3Ccircle cx='54' cy='92' r='8' fill='%23334155'/%3E%3Ccircle cx='106' cy='92' r='8' fill='%23334155'/%3E%3Ccircle cx='158' cy='92' r='7' fill='%23334155'/%3E%3Ccircle cx='188' cy='92' r='7' fill='%23334155'/%3E%3Cpath d='M158 92 L172 72 L188 92 M166 72 H182' stroke='%23ea580c' stroke-width='2.4'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(155deg, #e2e8f0 0%, #cbd5e1 100%);
+      background-size: 220px 140px, cover;
+    }
+
+    body[data-theme="anime-girl"] {
+      background-image:
+        radial-gradient(circle at 75% 25%, rgba(244, 114, 182, 0.28), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(129, 140, 248, 0.25), transparent 50%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M176 46 C154 46 140 64 140 92 C140 112 134 126 128 134 C144 138 156 134 164 126 C172 136 188 138 202 132 C196 122 192 108 192 92 C192 64 192 46 176 46 Z' fill='%23fbcfe8' stroke='%23db2777' stroke-width='2'/%3E%3Cellipse cx='170' cy='84' rx='18' ry='20' fill='%23fff1f2' stroke='%23db2777' stroke-width='2'/%3E%3Cellipse cx='163' cy='83' rx='3.2' ry='5' fill='%234338ca'/%3E%3Cellipse cx='177' cy='83' rx='3.2' ry='5' fill='%234338ca'/%3E%3Cpath d='M167 93 Q170 96 173 93' stroke='%23be185d' stroke-width='1.8'/%3E%3Cpath d='M156 106 H184 L189 136 H151 Z' fill='%23e0e7ff' stroke='%234f46e5' stroke-width='1.8'/%3E%3Cpath d='M44 52 L47 60 L55 63 L47 66 L44 74 L41 66 L33 63 L41 60 Z' fill='%23fde047'/%3E%3Cpath d='M68 176 L70 182 L76 184 L70 186 L68 192 L66 186 L60 184 L66 182 Z' fill='%23f9a8d4'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(155deg, #fdf2f8 0%, #eef2ff 100%);
+      background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+      background-position: center, center, right bottom, center;
+      background-size: cover, cover, 240px 240px, cover;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 740px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-picker {
+      padding: 7px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hidden { display: none !important; }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(148, 163, 184, 0.55);
+      background: var(--input-bg);
+      color: var(--ink);
+      font-size: 0.98rem;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: none;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 9px;
+      transition: transform 0.12s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #0d9488; color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-soft {
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--ink);
+      border: 1px solid rgba(100, 116, 139, 0.35);
+    }
+
+    .divider {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 12px 0;
+    }
+
+    .code-box {
+      background: rgba(255, 253, 249, 0.78);
+      border: 2px dashed rgba(37, 99, 235, 0.55);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .code-value {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #1d4ed8;
+      margin-top: 2px;
+    }
+
+    .player-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .player-item {
+      background: var(--input-bg);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 13px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .player-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .pill-host { background: rgba(37, 99, 235, 0.14); color: #1d4ed8; }
+    .pill-bot { background: rgba(13, 148, 136, 0.16); color: #0f766e; }
+    .pill-me { background: rgba(217, 119, 6, 0.18); color: #b45309; }
+
+    .btn-remove-bot {
+      width: auto;
+      margin: 0;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.14);
+      color: #b91c1c;
+      border: 1px solid rgba(220, 38, 38, 0.4);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .cat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-btn {
+      width: auto;
+      margin: 0;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: var(--input-bg);
+      color: var(--muted);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .cat-btn.active {
+      background: rgba(37, 99, 235, 0.14);
+      color: #1d4ed8;
+      border-color: #2563eb;
+    }
+
+    /* OYUN ÜST PANELİ */
+    .round-hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: var(--input-bg);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .hud-cell {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .hud-cell strong {
+      display: block;
+      font-size: 1.12rem;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .hud-cell.right { text-align: right; }
+
+    .letter-badge {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+    }
+
+    .letter-badge span {
+      font-size: 0.62rem;
+      letter-spacing: 0.8px;
+      opacity: 0.9;
+    }
+
+    .letter-badge strong {
+      font-size: 1.9rem;
+      line-height: 1.05;
+      font-weight: 900;
+    }
+
+    .status-banner {
+      background: rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      color: var(--ink);
+      padding: 10px 13px;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+
+    .field-box {
+      background: var(--input-bg);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      border-radius: 14px;
+      padding: 11px;
+      transition: border-color 0.2s ease;
+    }
+
+    .field-box.ok { border-color: #0d9488; }
+    .field-box.bad { border-color: #dc2626; }
+
+    .field-box label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink);
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+
+    .field-box input {
+      margin-bottom: 0;
+      padding: 10px 12px;
+    }
+
+    .rule-tag {
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* OYLAMA VE İTİRAZ EKRANI */
+    .cat-review {
+      background: var(--input-bg);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 15px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .cat-review-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 9px;
+      color: #1d4ed8;
+    }
+
+    .answer-card {
+      background: rgba(241, 245, 249, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+
+    .answer-card:last-child { margin-bottom: 0; }
+
+    .answer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ans-text {
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .ans-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .ans-invalid {
+      color: #dc2626;
+      text-decoration: line-through;
+    }
+
+    .ans-empty {
+      color: var(--muted);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .score-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .sc-10 { background: rgba(13, 148, 136, 0.16); color: #0f766e; }
+    .sc-5 { background: rgba(217, 119, 6, 0.18); color: #b45309; }
+    .sc-0 { background: rgba(220, 38, 38, 0.15); color: #b91c1c; }
+
+    .flag-btn {
+      width: auto;
+      margin: 0;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      border: 1.5px solid rgba(100, 116, 139, 0.45);
+    }
+
+    .flag-btn.flagged {
+      background: rgba(220, 38, 38, 0.14);
+      border-color: #dc2626;
+      color: #b91c1c;
+    }
+
+    .dispute-panel {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #fffdf9;
+      border: 1px dashed rgba(220, 38, 38, 0.55);
+    }
+
+    .dispute-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #991b1b;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .dispute-choices {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .choice-accept, .choice-reject {
+      width: auto;
+      margin: 0;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+      border: 1.5px solid transparent;
+    }
+
+    .choice-accept {
+      background: rgba(13, 148, 136, 0.12);
+      color: #0f766e;
+      border-color: rgba(13, 148, 136, 0.45);
+    }
+
+    .choice-accept.selected {
+      background: #0d9488;
+      color: #fff;
+      border-color: #0f766e;
+    }
+
+    .choice-reject {
+      background: rgba(220, 38, 38, 0.12);
+      color: #b91c1c;
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+
+    .choice-reject.selected {
+      background: #dc2626;
+      color: #fff;
+      border-color: #991b1b;
+    }
+
+    .standings-summary {
+      background: var(--input-bg);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .helper-note {
+      font-size: 0.83rem;
+      color: var(--muted);
+      text-align: center;
+      margin: 6px 0 0;
+      font-weight: 600;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 10px; }
+      .card { padding: 15px; border-radius: 18px; }
+      .fields-grid, .settings-grid { grid-template-columns: 1fr; gap: 8px; }
+      .letter-badge { width: 54px; height: 54px; }
+      .letter-badge strong { font-size: 1.65rem; }
+    }
+  </style>
+</head>
+<body data-theme="soft-cream">
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">İS</div>
+        <h1>İsim Şehir</h1>
+      </div>
+
+      <div class="header-controls">
+        <select id="theme-select" class="theme-picker" aria-label="Arka Plan ve Tema Seç">
+          <option value="soft-cream">Yumuşak Krem</option>
+          <option value="pastel-sky">Pastel Gök &amp; Gül</option>
+          <option value="sage-calm">Sakin Adaçayı</option>
+          <option value="night-slate">Gece Mavisi</option>
+          <option value="floral-bugs">Çiçekli &amp; Böcekli</option>
+          <option value="cars-moto">Araba &amp; Motor</option>
+          <option value="anime-girl">Anime Kızı</option>
+        </select>
+        <span id="status-badge" class="badge">Giriş</span>
+      </div>
+    </header>
+
+    <!-- GİRİŞ -->
+    <section id="home-screen" class="card">
+      <label for="username-input">Oyuncu Adın</label>
+      <input id="username-input" type="text" placeholder="Örn: Tolga" maxlength="16" />
+      <button id="create-room-btn" type="button" class="btn-primary">Yeni Oyun Odası Kur</button>
+
+      <div class="divider">— VEYA —</div>
+
+      <label for="room-code-input">Davet Kodu</label>
+      <input id="room-code-input" type="text" placeholder="Örn: K4M8" maxlength="6" style="text-transform: uppercase;" />
+      <button id="join-room-btn" type="button" class="btn-soft">Odaya Katıl</button>
+    </section>
+
+    <!-- LOBİ -->
+    <section id="lobby-screen" class="card hidden">
+      <div class="code-box">
+        <div style="font-size: 0.76rem; font-weight: 800; color: var(--muted); letter-spacing: 1px;">DAVET KODU</div>
+        <div id="display-code" class="code-value">----</div>
+      </div>
+
+      <div style="font-weight: 800; margin-bottom: 4px;">Odadaki Oyuncular (<span id="player-count">1</span>)</div>
+      <ul id="lobby-players" class="player-list"></ul>
+
+      <button id="add-bot-btn" type="button" class="btn-soft">+ Test İçin Bot Ekle</button>
+
+      <div class="settings-grid">
+        <div>
+          <label for="rounds-select">Tur Sayısı</label>
+          <select id="rounds-select">
+            <option value="3">3 Tur</option>
+            <option value="5" selected>5 Tur</option>
+            <option value="7">7 Tur</option>
+            <option value="10">10 Tur</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="duration-select">Bekleme / Tur Süresi (Sadece Kurucu)</label>
+          <select id="duration-select">
+            <option value="25">25 Saniye</option>
+            <option value="40">40 Saniye</option>
+            <option value="60" selected>60 Saniye</option>
+            <option value="90">90 Saniye</option>
+            <option value="120">120 Saniye</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Oynanacak Kategoriler (Kurucu Seçer - En az 3)</label>
+      <div id="category-list" class="cat-grid"></div>
+
+      <button id="start-game-btn" type="button" class="btn-success">Oyunu Başlat</button>
+      <button id="leave-room-btn" type="button" class="btn-danger">Odadan Ayrıl</button>
+      <p id="lobby-note" class="helper-note"></p>
+    </section>
+
+    <!-- YAZMA EKRANI -->
+    <section id="play-screen" class="card hidden">
+      <div class="round-hud">
+        <div class="hud-cell">
+          Tur
+          <strong><span id="round-now">1</span> / <span id="round-total">5</span></strong>
+        </div>
+        <div class="letter-badge">
+          <span>HARF</span>
+          <strong id="letter-now">A</strong>
+        </div>
+        <div class="hud-cell right">
+          Kalan Süre
+          <strong id="timer-now">60s</strong>
+        </div>
+      </div>
+
+      <div id="round-status-banner" class="status-banner">
+        Diğer oyuncuların yazdıkları tur bitene kadar gizlidir.
+      </div>
+
+      <div id="fields-container" class="fields-grid"></div>
+
+      <button id="dur-btn" type="button" class="btn-warning">DUR! (Sayfamı Bitirdim)</button>
+      <p id="play-note" class="helper-note">
+        Son oyuncu kalana kadar sayfanı bitirip DUR dediğinde süreden 1 kez 5 saniye düşer.
+      </p>
+    </section>
+
+    <!-- OYLAMA VE İTİRAZ EKRANI -->
+    <section id="review-screen" class="card hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+        <div>
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--muted);">Tur <span id="rev-round">1</span> Değerlendirmesi</div>
+          <div style="font-size: 1.15rem; font-weight: 900;">Harf: <span id="rev-letter" style="color: #1d4ed8;">A</span></div>
+        </div>
+        <span class="badge">İtirazlarda Kabul Et / Reddet Oyu</span>
+      </div>
+
+      <div id="review-list"></div>
+      <div id="round-standings-summary" class="standings-summary"></div>
+
+      <button id="next-step-btn" type="button" class="btn-primary" style="margin-top: 10px;">Sonraki Tura Geç</button>
+      <p id="review-note" class="helper-note"></p>
+    </section>
+
+    <!-- FİNAL SIRALAMASI -->
+    <section id="end-screen" class="card hidden">
+      <div style="text-align: center; margin-bottom: 12px;">
+        <h2 style="margin: 0 0 4px; font-size: 1.35rem;">Oyun Tamamlandı</h2>
+        <div id="end-subtitle" style="font-size: 0.88rem; color: var(--muted); font-weight: 700;">Toplam Puan Sıralaması</div>
+      </div>
+
+      <ul id="end-list" class="player-list"></ul>
+      <button id="return-lobby-btn" type="button" class="btn-primary">Lobiye Dön</button>
+    </section>
+  </div>
+
+  <!-- Firebase Realtime Database Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <script>
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyB3HhVlB2sdKW10jywuwL5hnyLCpgswVlk",
+        authDomain: "vampir-58008.firebaseapp.com",
+        databaseURL: "https://vampir-58008-default-rtdb.firebaseio.com",
+        projectId: "vampir-58008",
+        storageBucket: "vampir-58008.firebasestorage.app",
+        messagingSenderId: "513610269934",
+        appId: "1:513610269934:web:be0513fc3664075a315fff",
+        measurementId: "G-QPQCVZN7D9"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+
+      const SESSION_KEY = "isim_sehir_session_v1";
+
+      const ALL_CATEGORIES = [
+        "İsim", "Şehir", "Hayvan", "Bitki", "Eşya", "Ünlü", "Ülke",
+        "Film / Dizi", "Yemek / Tatlı", "Meslek", "Marka"
+      ];
+
+      const LETTERS = [
+        "A", "B", "C", "Ç", "D", "E", "F", "G", "H", "I", "İ",
+        "K", "L", "M", "N", "O", "Ö", "P", "R", "S", "Ş", "T", "U", "Ü", "V", "Y", "Z"
+      ];
+
+      const BOT_POOL = {
+        "İsim": ["Ahmet", "Buse", "Cem", "Çınar", "Deniz", "Efe", "Funda", "Gizem", "Hakan", "Ilgaz", "İrem", "Kaan", "Lale", "Mert", "Nisa", "Okan", "Öykü", "Pelin", "Rüzgar", "Selin", "Şule", "Tuna", "Umut", "Ümit", "Volkan", "Yaren", "Zeynep"],
+        "Şehir": ["Adana", "Bursa", "Ceyhan", "Çanakkale", "Denizli", "Edirne", "Fethiye", "Gaziantep", "Hatay", "Isparta", "İstanbul", "Konya", "Lületaş", "Mersin", "Nevşehir", "Ordu", "Ödemiş", "Rize", "Samsun", "Şanlıurfa", "Trabzon", "Uşak", "Ünye", "Van", "Yozgat", "Zonguldak"],
+        "Hayvan": ["Aslan", "Balina", "Ceylan", "Çita", "Deve", "Ejderha", "Fil", "Geyik", "Horoz", "Iguana", "İnek", "Kaplan", "Leylek", "Maymun", "Narval", "Orka", "Ördek", "Penguen", "Rakun", "Sincap", "Şahin", "Tilki", "Uğur Böceği", "Üveyik", "Vatoz", "Yunus", "Zürafa"],
+        "Bitki": ["Arpa", "Biber", "Ceviz", "Çam", "Defne", "Elma", "Fesleğen", "Gül", "Ihlamur", "İncir", "Kayısı", "Lale", "Muz", "Nane", "Orkide", "Ökse Otu", "Papatya", "Sarmaşık", "Şeftali", "Tarçın", "Üzüm", "Yonca", "Zeytin"],
+        "Eşya": ["Ayna", "Bardak", "Cüzdan", "Çanta", "Dolap", "Elbise", "Fırça", "Gözlük", "Halı", "Işık", "İğne", "Kalem", "Lamba", "Masa", "Önlük", "Perde", "Radyo", "Saat", "Şemsiye", "Tabak", "Ütü", "Vazo", "Yastık", "Zımba"],
+        "Ünlü": ["Atatürk", "Barış Manço", "Cem Yılmaz", "Demet Akalın", "Edis", "Fazıl Say", "Gülşen", "Haluk Bilginer", "İbrahim Tatlıses", "Kenan İmirzalıoğlu", "Levent Kırca", "Müslüm Gürses", "Neşet Ertaş", "Orhan Gencebay", "Sezen Aksu", "Tarkan", "Yılmaz Erdoğan", "Zeki Müren"],
+        "Ülke": ["Almanya", "Brezilya", "Çin", "Danimarka", "Estonya", "Fransa", "Gürcistan", "Hollanda", "İspanya", "İtalya", "Japonya", "Kanada", "Lübnan", "Mısır", "Norveç", "Portekiz", "Romanya", "Rusya", "Sırbistan", "Şili", "Türkiye", "Ukrayna", "Ürdün", "Vietnam", "Yunanistan"],
+        "Film / Dizi": ["Avatar", "Babam ve Oğlum", "Çalıkuşu", "Dünyayı Kurtaran Adam", "Eşkıya", "Gora", "Hababam Sınıfı", "Inception", "Kış Uykusu", "Leyla ile Mecnun", "Masumiyet", "Nefes", "Organize İşler", "Pardon", "Recep İvedik", "Selvi Boylum", "Şaban Oğlu Şaban", "Vizontele"],
+        "Yemek / Tatlı": ["Ayran", "Baklava", "Cacık", "Çiğ Köfte", "Döner", "Etli Ekmek", "Fırın Sütlaç", "Güllaç", "Hamsi Tava", "İskender", "Kebap", "Lokma", "Mantı", "Menemen", "Omlet", "Pilav", "Revani", "Sarma", "Şekerpare", "Tavuk Sote", "Tarhana", "Yayla Çorbası"],
+        "Meslek": ["Avukat", "Berber", "Cerrah", "Çiftçi", "Doktor", "Eczacı", "Fotoğrafçı", "Grafiker", "Hakim", "İtfaiyeci", "Jokey", "Kaptan", "Marangoz", "Mimar", "Öğretmen", "Pilot", "Ressam", "Saatçi", "Şef", "Terzi", "Veteriner", "Yazar"],
+        "Marka": ["Arçelik", "Bosch", "Canon", "Çaykur", "Dyson", "Etihad", "Ford", "Grundig", "Hyundai", "Intel", "Lenovo", "Mazda", "Nike", "Oppo", "Philips", "Renault", "Samsung", "Sony", "Toshiba", "Ülker", "Vestel", "Xiaomi", "Yamaha", "Zara"]
+      };
+
+      const BOT_NAMES = ["Bot Ege", "Bot Ada", "Bot Kuzey", "Bot Lina", "Bot Atlas", "Bot Defne"];
+
+      let roomRef = null;
+      let timerHandle = null;
+      let botFillHandle = null;
+      let renderedRoundKey = "";
+      let autoSubmittedThisRound = false;
+
+      const meClient = {
+        id: "",
+        draft: {},
+        durUsedThisRound: false
+      };
+
+      let room = {
+        code: "",
+        hostId: "",
+        status: "lobby", // "lobby" | "playing" | "review" | "ended"
+        players: [],
+        rounds: 5,
+        duration: 60,
+        categories: ["İsim", "Şehir", "Hayvan", "Bitki", "Eşya", "Ünlü", "Ülke"],
+        currentRound: 1,
+        letter: "A",
+        usedLetters: [],
+        timeLeft: 60,
+        finishedPlayers: {},
+        answers: {},
+        disputes: {},
+        roundSeq: 0
+      };
+
+      const themeSelect = document.getElementById("theme-select");
+      const statusBadge = document.getElementById("status-badge");
+      const homeScreen = document.getElementById("home-screen");
+      const lobbyScreen = document.getElementById("lobby-screen");
+      const playScreen = document.getElementById("play-screen");
+      const reviewScreen = document.getElementById("review-screen");
+      const endScreen = document.getElementById("end-screen");
+
+      const usernameInput = document.getElementById("username-input");
+      const roomCodeInput = document.getElementById("room-code-input");
+      const createRoomBtn = document.getElementById("create-room-btn");
+      const joinRoomBtn = document.getElementById("join-room-btn");
+
+      const displayCode = document.getElementById("display-code");
+      const playerCount = document.getElementById("player-count");
+      const lobbyPlayers = document.getElementById("lobby-players");
+      const addBotBtn = document.getElementById("add-bot-btn");
+      const roundsSelect = document.getElementById("rounds-select");
+      const durationSelect = document.getElementById("duration-select");
+      const categoryList = document.getElementById("category-list");
+      const startGameBtn = document.getElementById("start-game-btn");
+      const leaveRoomBtn = document.getElementById("leave-room-btn");
+      const lobbyNote = document.getElementById("lobby-note");
+
+      const roundNow = document.getElementById("round-now");
+      const roundTotal = document.getElementById("round-total");
+      const letterNow = document.getElementById("letter-now");
+      const timerNow = document.getElementById("timer-now");
+      const roundStatusBanner = document.getElementById("round-status-banner");
+      const fieldsContainer = document.getElementById("fields-container");
+      const durBtn = document.getElementById("dur-btn");
+
+      const revRound = document.getElementById("rev-round");
+      const revLetter = document.getElementById("rev-letter");
+      const reviewList = document.getElementById("review-list");
+      const roundStandingsSummary = document.getElementById("round-standings-summary");
+      const nextStepBtn = document.getElementById("next-step-btn");
+      const reviewNote = document.getElementById("review-note");
+
+      const endSubtitle = document.getElementById("end-subtitle");
+      const endList = document.getElementById("end-list");
+      const returnLobbyBtn = document.getElementById("return-lobby-btn");
+
+      const savedTheme = localStorage.getItem("isim_sehir_theme") || "soft-cream";
+      document.body.setAttribute("data-theme", savedTheme);
+      themeSelect.value = savedTheme;
+
+      themeSelect.addEventListener("change", function () {
+        const chosen = themeSelect.value;
+        document.body.setAttribute("data-theme", chosen);
+        localStorage.setItem("isim_sehir_theme", chosen);
+      });
+
+      function saveSession(code, playerId) {
+        try {
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ code: code, playerId: playerId }));
+        } catch (e) {}
+      }
+
+      function clearSession() {
+        try {
+          localStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
+      }
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.code && parsed.playerId) return parsed;
+        } catch (e) {}
+        return null;
+      }
+
+      function isHost() {
+        return Boolean(meClient.id && room.hostId === meClient.id);
+      }
+
+      function normalizeTr(text) {
+        return String(text || "").trim().toLocaleUpperCase("tr-TR");
+      }
+
+      function evaluateRuleViolation(rawText, targetLetter) {
+        const cleaned = String(rawText || "").trim();
+        if (!cleaned) {
+          return { ok: false, reason: "Boş bırakıldı" };
+        }
+        const upper = normalizeTr(cleaned);
+        const target = normalizeTr(targetLetter);
+        if (upper.charAt(0) !== target) {
+          return { ok: false, reason: target + " harfiyle başlamıyor" };
+        }
+        if (cleaned.length < 2 || !/[A-ZÇĞİÖŞÜa-zçğıöşü]/.test(cleaned)) {
+          return { ok: false, reason: "Geçersiz yazım" };
+        }
+        return { ok: true, reason: "Kurala uygun" };
+      }
+
+      function getDisputeOutcome(disputeObj) {
+        if (!disputeObj || typeof disputeObj !== "object") {
+          return { active: false, rejectedByMajority: false, acceptCount: 0, rejectCount: 0 };
+        }
+        const votes = disputeObj.votes && typeof disputeObj.votes === "object" ? disputeObj.votes : {};
+        let acceptCount = 0;
+        let rejectCount = 0;
+        Object.keys(votes).forEach(function (voterId) {
+          if (votes[voterId] === "accept") acceptCount++;
+          else if (votes[voterId] === "reject") rejectCount++;
+        });
+        return {
+          active: true,
+          rejectedByMajority: rejectCount > acceptCount,
+          acceptCount: acceptCount,
+          rejectCount: rejectCount
+        };
+      }
+
+      function makeCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 4; i++) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      function makeId() {
+        return "u_" + Math.random().toString(36).slice(2, 8) + "_" + Date.now().toString(36);
+      }
+
+      function stopTimer() {
+        if (timerHandle) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+        }
+        if (botFillHandle) {
+          clearTimeout(botFillHandle);
+          botFillHandle = null;
+        }
+      }
+
+      function disconnectRoom() {
+        stopTimer();
+        if (roomRef) {
+          roomRef.off();
+          roomRef = null;
+        }
+      }
+
+      function pushUpdate(obj) {
+        if (!roomRef) return Promise.resolve();
+        return roomRef.update(obj);
+      }
+
+      function pickRandomLetter(used) {
+        const free = LETTERS.filter(function (l) {
+          return (used || []).indexOf(l) === -1;
+        });
+        const pool = free.length > 0 ? free : LETTERS;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function pickBotWord(category, letter) {
+        const pool = BOT_POOL[category] || [];
+        const matches = pool.filter(function (w) {
+          return evaluateRuleViolation(w, letter).ok;
+        });
+        if (matches.length > 0 && Math.random() > 0.15) {
+          return matches[Math.floor(Math.random() * matches.length)];
+        }
+        return "";
+      }
+
+      // Botların açık itiraz oylarına otomatik oy vermesini sağlar
+      function syncBotDisputeVotes(currentDisputes, playersList) {
+        if (!isHost() || !currentDisputes) return;
+        const bots = (playersList || []).filter(function (p) { return p.isBot; });
+        if (bots.length === 0) return;
+
+        const patch = {};
+        let hasChange = false;
+
+        Object.keys(currentDisputes).forEach(function (key) {
+          const disp = currentDisputes[key];
+          if (!disp || typeof disp !== "object") return;
+          const votes = disp.votes && typeof disp.votes === "object" ? disp.votes : {};
+
+          bots.forEach(function (bot) {
+            if (!votes[bot.id]) {
+              // Botlar genelde gerçekçi/kurallı cevapları kabul eder, şüpheli durumlarda %40 reddeder
+              const pick = Math.random() < 0.4 ? "reject" : "accept";
+              patch["disputes/" + key + "/votes/" + bot.id] = pick;
+              hasChange = true;
+            }
+          });
+        });
+
+        if (hasChange) {
+          pushUpdate(patch);
+        }
+      }
+
+      // --- KURUCU TUR KONTROLÜ ---
+      function hostBeginRound(roundIndex, usedLetters) {
+        if (!isHost()) return;
+        stopTimer();
+
+        const nextLetter = pickRandomLetter(usedLetters);
+        const nextUsed = (usedLetters || []).concat([nextLetter]);
+        const nextSeq = (room.roundSeq || 0) + 1;
+        let sec = Number(room.duration) || 60;
+
+        pushUpdate({
+          status: "playing",
+          currentRound: roundIndex,
+          letter: nextLetter,
+          usedLetters: nextUsed,
+          timeLeft: sec,
+          finishedPlayers: {},
+          answers: {},
+          disputes: {},
+          roundSeq: nextSeq
+        }).then(function () {
+          timerHandle = setInterval(function () {
+            if (!isHost() || room.status !== "playing") {
+              stopTimer();
+              return;
+            }
+            const latestSec = Math.max(0, Number(room.timeLeft) - 1);
+            pushUpdate({ timeLeft: latestSec });
+            if (latestSec <= 0) {
+              stopTimer();
+              hostEndRound();
+            }
+          }, 1000);
+
+          const bots = room.players.filter(function (p) { return p.isBot; });
+          if (bots.length > 0) {
+            botFillHandle = setTimeout(function () {
+              if (!isHost() || room.status !== "playing") return;
+              const botPatch = {};
+              bots.forEach(function (bot) {
+                const ans = {};
+                room.categories.forEach(function (cat) {
+                  ans[cat] = pickBotWord(cat, nextLetter);
+                });
+                botPatch["answers/" + bot.id] = ans;
+                botPatch["finishedPlayers/" + bot.id] = true;
+              });
+              pushUpdate(botPatch);
+            }, 3000);
+          }
+        });
+      }
+
+      function hostEndRound() {
+        if (!isHost() || room.status !== "playing") return;
+        stopTimer();
+        pushUpdate({ status: "review", timeLeft: 0 });
+      }
+
+      function computeRoundScores() {
+        const ptsMap = {};
+        room.players.forEach(function (p) { ptsMap[p.id] = 0; });
+
+        room.categories.forEach(function (cat) {
+          const validList = [];
+
+          room.players.forEach(function (p) {
+            const raw = ((room.answers || {})[p.id] || {})[cat] || "";
+            const rule = evaluateRuleViolation(raw, room.letter);
+            const key = p.id + "__" + cat;
+            const dispute = (room.disputes || {})[key];
+            const outcome = getDisputeOutcome(dispute);
+
+            if (rule.ok && !outcome.rejectedByMajority) {
+              validList.push({
+                playerId: p.id,
+                norm: normalizeTr(raw)
+              });
+            }
+          });
+
+          const freq = {};
+          validList.forEach(function (item) {
+            freq[item.norm] = (freq[item.norm] || 0) + 1;
+          });
+
+          validList.forEach(function (item) {
+            const gained = freq[item.norm] === 1 ? 10 : 5;
+            ptsMap[item.playerId] = (ptsMap[item.playerId] || 0) + gained;
+          });
+        });
+
+        return ptsMap;
+      }
+
+      function hostApplyScoresAndNext() {
+        if (!isHost() || room.status !== "review") return;
+        const gainedMap = computeRoundScores();
+        const updated = room.players.map(function (p) {
+          return Object.assign({}, p, {
+            score: (Number(p.score) || 0) + (gainedMap[p.id] || 0)
+          });
+        });
+
+        if (room.currentRound >= room.rounds) {
+          pushUpdate({ players: updated, status: "ended" });
+        } else {
+          pushUpdate({ players: updated }).then(function () {
+            hostBeginRound(room.currentRound + 1, room.usedLetters);
+          });
+        }
+      }
+
+      // --- EKRAN GÖSTERİMLERİ ---
+      function showScreen(el) {
+        [homeScreen, lobbyScreen, playScreen, reviewScreen, endScreen].forEach(function (s) {
+          s.classList.add("hidden");
+        });
+        el.classList.remove("hidden");
+      }
+
+      function renderLobby() {
+        showScreen(lobbyScreen);
+        const host = isHost();
+        statusBadge.textContent = host ? "Lobi (Kurucu)" : "Lobi";
+        displayCode.textContent = room.code;
+        playerCount.textContent = String(room.players.length);
+
+        lobbyPlayers.innerHTML = "";
+        room.players.forEach(function (p) {
+          const li = document.createElement("li");
+          li.className = "player-item";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = p.name;
+
+          const rightDiv = document.createElement("div");
+          rightDiv.className = "player-right";
+
+          let badgesHtml = "";
+          if (p.id === room.hostId) badgesHtml += '<span class="pill pill-host">Kurucu</span>';
+          if (p.isBot) badgesHtml += '<span class="pill pill-bot">Bot</span>';
+          if (p.id === meClient.id) badgesHtml += '<span class="pill pill-me">Sen</span>';
+          rightDiv.innerHTML = badgesHtml;
+
+          if (host && p.isBot) {
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "btn-remove-bot";
+            removeBtn.textContent = "Kaldır";
+            removeBtn.onclick = function () {
+              const nextPlayers = room.players.filter(function (item) {
+                return item.id !== p.id;
+              });
+              pushUpdate({ players: nextPlayers });
+            };
+            rightDiv.appendChild(removeBtn);
+          }
+
+          li.appendChild(nameSpan);
+          li.appendChild(rightDiv);
+          lobbyPlayers.appendChild(li);
+        });
+
+        addBotBtn.disabled = !host;
+        roundsSelect.value = String(room.rounds);
+        durationSelect.value = String(room.duration);
+        roundsSelect.disabled = !host;
+        durationSelect.disabled = !host;
+
+        categoryList.innerHTML = "";
+        ALL_CATEGORIES.forEach(function (cat) {
+          const active = room.categories.indexOf(cat) !== -1;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn" + (active ? " active" : "");
+          btn.textContent = (active ? "✓ " : "+ ") + cat;
+          btn.disabled = !host;
+          btn.onclick = function () {
+            if (!host) return;
+            let nextCats = room.categories.slice();
+            if (active) {
+              if (nextCats.length <= 3) return;
+              nextCats = nextCats.filter(function (c) { return c !== cat; });
+            } else {
+              nextCats.push(cat);
+            }
+            pushUpdate({ categories: nextCats });
+          };
+          categoryList.appendChild(btn);
+        });
+
+        startGameBtn.classList.toggle("hidden", !host);
+        startGameBtn.disabled = !(host && room.players.length >= 2);
+        lobbyNote.textContent = !host
+          ? "Bekleme süresi ve kategoriler kurucu tarafından ayarlanır. Başlaması bekleniyor..."
+          : room.players.length < 2
+            ? "Oynamak için en az 2 kişi veya bot olmalı."
+            : "Süre ve kategorileri ayarlayıp oyunu başlatabilirsin.";
+      }
+
+      function renderPlay() {
+        showScreen(playScreen);
+        statusBadge.textContent = "Tur " + room.currentRound + "/" + room.rounds;
+        roundNow.textContent = String(room.currentRound);
+        roundTotal.textContent = String(room.rounds);
+        letterNow.textContent = room.letter;
+        timerNow.textContent = Math.max(0, Number(room.timeLeft) || 0) + "s";
+
+        const finishedIds = Object.keys(room.finishedPlayers || {}).filter(function (id) {
+          return Boolean(room.finishedPlayers[id]);
+        });
+        const remainingPlayersCount = Math.max(0, room.players.length - finishedIds.length);
+        const iAlreadyFinished = Boolean((room.finishedPlayers || {})[meClient.id]);
+
+        const key = room.roundSeq + "_" + room.letter;
+        if (renderedRoundKey !== key) {
+          renderedRoundKey = key;
+          meClient.draft = {};
+          meClient.durUsedThisRound = false;
+          autoSubmittedThisRound = false;
+          fieldsContainer.innerHTML = "";
+
+          room.categories.forEach(function (cat) {
+            const box = document.createElement("div");
+            box.className = "field-box";
+
+            const lbl = document.createElement("label");
+            lbl.innerHTML = '<span>' + cat + '</span><span class="rule-tag">' + room.letter + ' ile başlamalı</span>';
+
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.placeholder = room.letter + "...";
+            inp.autocomplete = "off";
+
+            inp.addEventListener("input", function () {
+              meClient.draft[cat] = inp.value;
+              const trimmed = inp.value.trim();
+              box.classList.remove("ok", "bad");
+              if (trimmed.length > 0) {
+                const check = evaluateRuleViolation(trimmed, room.letter);
+                box.classList.add(check.ok ? "ok" : "bad");
+              }
+            });
+
+            box.appendChild(lbl);
+            box.appendChild(inp);
+            fieldsContainer.appendChild(box);
+          });
+        }
+
+        // Süre 0'a indiğinde henüz göndermediyse yazdıklarını otomatik aktar
+        if (Number(room.timeLeft) <= 0 && !autoSubmittedThisRound && meClient.id) {
+          autoSubmittedThisRound = true;
+          const autoPatch = {};
+          autoPatch["answers/" + meClient.id] = Object.assign({}, meClient.draft);
+          autoPatch["finishedPlayers/" + meClient.id] = true;
+          pushUpdate(autoPatch);
+        }
+
+        if (iAlreadyFinished) {
+          durBtn.disabled = true;
+          durBtn.textContent = "Sayfanı Bitirdin - Diğerleri Bekleniyor";
+          roundStatusBanner.textContent =
+            "Sayfanı tamamladın (" + finishedIds.length + "/" + room.players.length + " oyuncu bitirdi). Diğerlerinin cevapları gizli tutuluyor.";
+        } else {
+          durBtn.disabled = false;
+          durBtn.textContent = "DUR! (Sayfamı Bitirdim)";
+          roundStatusBanner.textContent =
+            "Diğer oyuncuların yazdıkları tur bitene kadar gizli. Kalan oyuncu sayısı: " + remainingPlayersCount;
+        }
+      }
+
+      function renderReview() {
+        showScreen(reviewScreen);
+        statusBadge.textContent = "Oylama";
+        revRound.textContent = String(room.currentRound);
+        revLetter.textContent = room.letter;
+
+        if (isHost()) {
+          syncBotDisputeVotes(room.disputes, room.players);
+        }
+
+        const liveRoundPts = computeRoundScores();
+        reviewList.innerHTML = "";
+
+        room.categories.forEach(function (cat) {
+          const validNorms = {};
+          const rawByPlayer = {};
+
+          room.players.forEach(function (p) {
+            const txt = (((room.answers || {})[p.id] || {})[cat] || "").trim();
+            rawByPlayer[p.id] = txt;
+            const rule = evaluateRuleViolation(txt, room.letter);
+            const key = p.id + "__" + cat;
+            const outcome = getDisputeOutcome((room.disputes || {})[key]);
+
+            if (rule.ok && !outcome.rejectedByMajority) {
+              const nw = normalizeTr(txt);
+              validNorms[nw] = (validNorms[nw] || 0) + 1;
+            }
+          });
+
+          const block = document.createElement("div");
+          block.className = "cat-review";
+          block.innerHTML = '<div class="cat-review-title">' + cat + '</div>';
+
+          room.players.forEach(function (p) {
+            const txt = rawByPlayer[p.id];
+            const rule = evaluateRuleViolation(txt, room.letter);
+            const key = p.id + "__" + cat;
+            const dispute = (room.disputes || {})[key];
+            const outcome = getDisputeOutcome(dispute);
+            const isSharedWord = rule.ok && !outcome.rejectedByMajority && validNorms[normalizeTr(txt)] > 1;
+
+            let pts = 0;
+            if (rule.ok && !outcome.rejectedByMajority) {
+              pts = validNorms[normalizeTr(txt)] === 1 ? 10 : 5;
+            }
+
+            const card = document.createElement("div");
+            card.className = "answer-card";
+
+            const wordCls = !txt
+              ? "ans-text ans-empty"
+              : (!rule.ok || outcome.rejectedByMajority)
+                ? "ans-text ans-invalid"
+                : "ans-text";
+            const wordLabel = txt || "(Boş)";
+
+            const statusText = !txt
+              ? "Kural: Boş (0 puan)"
+              : !rule.ok
+                ? "Otomatik hatalı: " + rule.reason
+                : outcome.active
+                  ? (outcome.rejectedByMajority ? "Oylama sonucu: Reddedildi (0 puan)" : "Oylama sonucu: Kabul Edildi")
+                  : isSharedWord
+                    ? "Aynı kelime (5 puan)"
+                    : "Kurala uygun (10 puan)";
+
+            const top = document.createElement("div");
+            top.className = "answer-top";
+
+            const left = document.createElement("div");
+            left.innerHTML =
+              '<div class="ans-sub">' + p.name + ' • ' + statusText + '</div>' +
+              '<div class="' + wordCls + '">' + wordLabel + '</div>';
+
+            const right = document.createElement("div");
+            right.style.display = "flex";
+            right.style.alignItems = "center";
+            right.style.gap = "8px";
+
+            const chip = document.createElement("span");
+            chip.className = "score-chip sc-" + pts;
+            chip.textContent = "+" + pts;
+            right.appendChild(chip);
+
+            if (txt && rule.ok) {
+              const flagBtn = document.createElement("button");
+              flagBtn.type = "button";
+              flagBtn.className = "flag-btn" + (outcome.active ? " flagged" : "");
+              flagBtn.textContent = outcome.active ? "İtiraz Açıldı" : "Reddet";
+              flagBtn.onclick = function () {
+                const patch = {};
+                if (outcome.active) {
+                  patch["disputes/" + key] = null;
+                } else {
+                  const initialVotes = {};
+                  if (meClient.id) initialVotes[meClient.id] = "reject";
+                  patch["disputes/" + key] = {
+                    openedBy: meClient.id || "",
+                    votes: initialVotes
+                  };
+                }
+                pushUpdate(patch);
+              };
+              right.appendChild(flagBtn);
+            }
+
+            top.appendChild(left);
+            top.appendChild(right);
+            card.appendChild(top);
+
+            if (txt && rule.ok && outcome.active) {
+              const votesObj = dispute.votes && typeof dispute.votes === "object" ? dispute.votes : {};
+              const myChoice = votesObj[meClient.id] || "";
+
+              const panel = document.createElement("div");
+              panel.className = "dispute-panel";
+
+              const header = document.createElement("div");
+              header.className = "dispute-header";
+              header.textContent =
+                'Reddedilen Kelime: "' + txt + '" — Kabul: ' + outcome.acceptCount + ' | Red: ' + outcome.rejectCount;
+
+              const choices = document.createElement("div");
+              choices.className = "dispute-choices";
+
+              const acceptBtn = document.createElement("button");
+              acceptBtn.type = "button";
+              acceptBtn.className = "choice-accept" + (myChoice === "accept" ? " selected" : "");
+              acceptBtn.textContent = "Kabul Et";
+              acceptBtn.onclick = function () {
+                if (!meClient.id) return;
+                const patch = {};
+                patch["disputes/" + key + "/votes/" + meClient.id] = "accept";
+                pushUpdate(patch);
+              };
+
+              const rejectBtn = document.createElement("button");
+              rejectBtn.type = "button";
+              rejectBtn.className = "choice-reject" + (myChoice === "reject" ? " selected" : "");
+              rejectBtn.textContent = "Reddet";
+              rejectBtn.onclick = function () {
+                if (!meClient.id) return;
+                const patch = {};
+                patch["disputes/" + key + "/votes/" + meClient.id] = "reject";
+                pushUpdate(patch);
+              };
+
+              choices.appendChild(acceptBtn);
+              choices.appendChild(rejectBtn);
+              panel.appendChild(header);
+              panel.appendChild(choices);
+              card.appendChild(panel);
+            }
+
+            block.appendChild(card);
+          });
+
+          reviewList.appendChild(block);
+        });
+
+        const summaryParts = room.players
+          .slice()
+          .sort(function (a, b) {
+            return ((Number(b.score) || 0) + (liveRoundPts[b.id] || 0)) -
+                   ((Number(a.score) || 0) + (liveRoundPts[a.id] || 0));
+          })
+          .map(function (p) {
+            const totalAfter = (Number(p.score) || 0) + (liveRoundPts[p.id] || 0);
+            return p.name + ": " + totalAfter + " (+" + (liveRoundPts[p.id] || 0) + ")";
+          });
+        roundStandingsSummary.textContent = "Tahmini Güncel Puanlar: " + summaryParts.join(" • ");
+
+        const host = isHost();
+        nextStepBtn.classList.toggle("hidden", !host);
+        nextStepBtn.textContent = room.currentRound >= room.rounds ? "Final Puanlarını Göster" : "Sonraki Tura Geç";
+        reviewNote.textContent = host
+          ? "Oylamalar tamamlandığında sonraki aşamaya geçebilirsin."
+          : "Kurucunun sonraki adıma geçmesi bekleniyor...";
+      }
+
+      function renderEnd() {
+        showScreen(endScreen);
+        statusBadge.textContent = "Bitti";
+
+        const ordered = room.players.slice().sort(function (a, b) {
+          return (Number(b.score) || 0) - (Number(a.score) || 0);
+        });
+
+        endSubtitle.textContent = ordered.length + " Oyuncunun Final Sıralaması";
+        endList.innerHTML = "";
+        ordered.forEach(function (p, i) {
+          const li = document.createElement("li");
+          li.className = "player-item";
+          li.innerHTML =
+            "<span>" + (i + 1) + ". " + p.name + "</span>" +
+            "<span>" + (Number(p.score) || 0) + " Puan</span>";
+          endList.appendChild(li);
+        });
+
+        returnLobbyBtn.classList.toggle("hidden", !isHost());
+      }
+
+      function attachRoom(code) {
+        disconnectRoom();
+        roomRef = db.ref("isim_sehir_v2/" + code);
+
+        roomRef.on("value", function (snap) {
+          const data = snap.val();
+          if (!data) {
+            clearSession();
+            disconnectRoom();
+            showScreen(homeScreen);
+            statusBadge.textContent = "Giriş";
+            return;
+          }
+
+          room = {
+            code: code,
+            hostId: data.hostId || "",
+            status: data.status || "lobby",
+            players: Array.isArray(data.players) ? data.players : [],
+            rounds: Number(data.rounds) || 5,
+            duration: Number(data.duration) || 60,
+            categories: Array.isArray(data.categories) ? data.categories : ALL_CATEGORIES.slice(0, 7),
+            currentRound: Number(data.currentRound) || 1,
+            letter: data.letter || "A",
+            usedLetters: Array.isArray(data.usedLetters) ? data.usedLetters : [],
+            timeLeft: Number(data.timeLeft) || 0,
+            finishedPlayers: data.finishedPlayers && typeof data.finishedPlayers === "object" ? data.finishedPlayers : {},
+            answers: data.answers && typeof data.answers === "object" ? data.answers : {},
+            disputes: data.disputes && typeof data.disputes === "object" ? data.disputes : {},
+            roundSeq: Number(data.roundSeq) || 0
+          };
+
+          if (room.status === "lobby") renderLobby();
+          else if (room.status === "playing") renderPlay();
+          else if (room.status === "review") renderReview();
+          else if (room.status === "ended") renderEnd();
+        });
+      }
+
+      // Sayfa yenilendiğinde önceki aktif odaya otomatik geri bağlan
+      const previousSession = loadSession();
+      if (previousSession && previousSession.code && previousSession.playerId) {
+        db.ref("isim_sehir_v2/" + previousSession.code).get().then(function (snap) {
+          const val = snap.val();
+          if (val && Array.isArray(val.players)) {
+            const exists = val.players.some(function (p) { return p.id === previousSession.playerId; });
+            if (exists) {
+              meClient.id = previousSession.playerId;
+              attachRoom(previousSession.code);
+            } else {
+              clearSession();
+            }
+          } else {
+            clearSession();
+          }
+        });
+      }
+
+      // --- BUTON AKSİYONLARI ---
+      createRoomBtn.addEventListener("click", function () {
+        const name = usernameInput.value.trim();
+        if (!name) {
+          alert("Lütfen önce oyuncu adını yaz.");
+          usernameInput.focus();
+          return;
+        }
+
+        const code = makeCode();
+        const myId = makeId();
+        meClient.id = myId;
+        saveSession(code, myId);
+
+        const initialRoom = {
+          code: code,
+          hostId: myId,
+          status: "lobby",
+          players: [{ id: myId, name: name, isBot: false, score: 0 }],
+          rounds: 5,
+          duration: 60,
+          categories: ["İsim", "Şehir", "Hayvan", "Bitki", "Eşya", "Ünlü", "Ülke"],
+          currentRound: 1,
+          letter: "A",
+          usedLetters: [],
+          timeLeft: 60,
+          finishedPlayers: {},
+          answers: {},
+          disputes: {},
+          roundSeq: 0
+        };
+
+        db.ref("isim_sehir_v2/" + code).set(initialRoom).then(function () {
+          attachRoom(code);
+        });
+      });
+
+      joinRoomBtn.addEventListener("click", function () {
+        const name = usernameInput.value.trim();
+        const code = roomCodeInput.value.trim().toUpperCase();
+        if (!name) {
+          alert("Lütfen önce oyuncu adını yaz.");
+          usernameInput.focus();
+          return;
+        }
+        if (code.length < 4) {
+          alert("Lütfen 4 haneli davet kodunu gir.");
+          roomCodeInput.focus();
+          return;
+        }
+
+        const targetRef = db.ref("isim_sehir_v2/" + code);
+        targetRef.get().then(function (snap) {
+          const existing = snap.val();
+          if (!existing) {
+            alert("Bu davet koduyla açık bir oda bulunamadı.");
+            return;
+          }
+
+          const myId = makeId();
+          meClient.id = myId;
+          saveSession(code, myId);
+
+          const players = Array.isArray(existing.players) ? existing.players.slice() : [];
+          players.push({ id: myId, name: name, isBot: false, score: 0 });
+
+          targetRef.update({ players: players }).then(function () {
+            attachRoom(code);
+          });
+        });
+      });
+
+      addBotBtn.addEventListener("click", function () {
+        if (!isHost()) return;
+        const botCount = room.players.filter(function (p) { return p.isBot; }).length;
+        const botName = BOT_NAMES[botCount] || ("Bot " + (botCount + 1));
+        const nextPlayers = room.players.concat([{
+          id: "bot_" + Date.now() + "_" + botCount,
+          name: botName,
+          isBot: true,
+          score: 0
+        }]);
+        pushUpdate({ players: nextPlayers });
+      });
+
+      roundsSelect.addEventListener("change", function () {
+        if (!isHost()) return;
+        pushUpdate({ rounds: Number(roundsSelect.value) });
+      });
+
+      durationSelect.addEventListener("change", function () {
+        if (!isHost()) return;
+        const dur = Number(durationSelect.value);
+        pushUpdate({ duration: dur, timeLeft: dur });
+      });
+
+      startGameBtn.addEventListener("click", function () {
+        if (!isHost()) return;
+        const resetPlayers = room.players.map(function (p) {
+          return Object.assign({}, p, { score: 0 });
+        });
+        pushUpdate({ players: resetPlayers }).then(function () {
+          hostBeginRound(1, []);
+        });
+      });
+
+      durBtn.addEventListener("click", function () {
+        if (room.status !== "playing" || !meClient.id) return;
+
+        const currentFinished = Object.assign({}, room.finishedPlayers || {});
+        if (currentFinished[meClient.id]) return;
+
+        currentFinished[meClient.id] = true;
+        const finishedCount = Object.keys(currentFinished).filter(function (k) {
+          return Boolean(currentFinished[k]);
+        }).length;
+        const totalPlayers = room.players.length;
+        const wasNotLastPlayer = finishedCount < totalPlayers;
+
+        const patch = {};
+        patch["answers/" + meClient.id] = Object.assign({}, meClient.draft);
+        patch["finishedPlayers/" + meClient.id] = true;
+
+        if (!meClient.durUsedThisRound && wasNotLastPlayer) {
+          meClient.durUsedThisRound = true;
+          patch.timeLeft = Math.max(0, (Number(room.timeLeft) || 0) - 5);
+        }
+
+        pushUpdate(patch).then(function () {
+          if (finishedCount >= totalPlayers && isHost()) {
+            hostEndRound();
+          }
+        });
+      });
+
+      nextStepBtn.addEventListener("click", function () {
+        if (!isHost()) return;
+        hostApplyScoresAndNext();
+      });
+
+      returnLobbyBtn.addEventListener("click", function () {
+        if (!isHost()) return;
+        stopTimer();
+        pushUpdate({ status: "lobby" });
+      });
+
+      leaveRoomBtn.addEventListener("click", function () {
+        clearSession();
+        if (!roomRef) return;
+        const remaining = room.players.filter(function (p) { return p.id !== meClient.id; });
+        if (remaining.length === 0) {
+          roomRef.remove();
+        } else {
+          const patch = { players: remaining };
+          if (room.hostId === meClient.id) {
+            patch.hostId = remaining[0].id;
+          }
+          roomRef.update(patch);
+        }
+        disconnectRoom();
+        showScreen(homeScreen);
+        statusBadge.textContent = "Giriş";
+      });
+    })();
+  </script>
+</body>
+</html>
