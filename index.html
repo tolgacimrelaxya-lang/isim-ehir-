@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>İsim Şehir - Gölge & Kâğıt</title>
+  <title>İsim Şehir - Gölge &amp; Kâğıt</title>
   <style>
     :root {
       --card-bg: rgba(250, 247, 240, 0.94);
@@ -349,7 +349,7 @@
       border: 1.5px solid rgba(148, 163, 184, 0.45);
       border-radius: 16px;
       padding: 12px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .hud-cell {
@@ -391,6 +391,34 @@
       font-size: 1.9rem;
       line-height: 1.05;
       font-weight: 900;
+    }
+
+    .letter-vote-box {
+      background: #fffdf9;
+      border: 1.5px dashed rgba(37, 99, 235, 0.55);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .letter-vote-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-bottom: 7px;
+    }
+
+    .letter-vote-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .letter-vote-actions button {
+      width: auto;
+      margin: 0;
+      padding: 7px 13px;
+      font-size: 0.8rem;
     }
 
     .status-banner {
@@ -706,6 +734,16 @@
         </div>
       </div>
 
+      <!-- Harf Değiştirme Oylaması Paneli -->
+      <div id="letter-vote-box" class="letter-vote-box hidden">
+        <div id="letter-vote-text" class="letter-vote-title"></div>
+        <div class="letter-vote-actions">
+          <button id="vote-change-yes-btn" type="button" class="choice-accept">Evet, Değişsin</button>
+          <button id="vote-change-no-btn" type="button" class="choice-reject">Hayır, Kalsın</button>
+          <button id="apply-letter-vote-btn" type="button" class="btn-primary hidden">Oylamayı Uygula</button>
+        </div>
+      </div>
+
       <div id="round-status-banner" class="status-banner">
         Diğer oyuncuların yazdıkları tur bitene kadar gizlidir.
       </div>
@@ -713,8 +751,9 @@
       <div id="fields-container" class="fields-grid"></div>
 
       <button id="dur-btn" type="button" class="btn-warning">DUR! (Sayfamı Bitirdim)</button>
+      <button id="request-letter-change-btn" type="button" class="btn-soft">Harf Değiştirme Oylaması Başlat</button>
       <p id="play-note" class="helper-note">
-        Son oyuncu kalana kadar sayfanı bitirip DUR dediğinde süreden 1 kez 5 saniye düşer.
+        Herkes DUR dediğinde süre dolmadan puanlamaya geçilir; çoğunluk harf değişimine evet derse yeni harf gelir.
       </p>
     </section>
 
@@ -822,6 +861,7 @@
         finishedPlayers: {},
         answers: {},
         disputes: {},
+        letterChangeVote: null, // { active: true, votes: { playerId: "yes" | "no" } }
         roundSeq: 0
       };
 
@@ -853,9 +893,15 @@
       const roundTotal = document.getElementById("round-total");
       const letterNow = document.getElementById("letter-now");
       const timerNow = document.getElementById("timer-now");
+      const letterVoteBox = document.getElementById("letter-vote-box");
+      const letterVoteText = document.getElementById("letter-vote-text");
+      const voteChangeYesBtn = document.getElementById("vote-change-yes-btn");
+      const voteChangeNoBtn = document.getElementById("vote-change-no-btn");
+      const applyLetterVoteBtn = document.getElementById("apply-letter-vote-btn");
       const roundStatusBanner = document.getElementById("round-status-banner");
       const fieldsContainer = document.getElementById("fields-container");
       const durBtn = document.getElementById("dur-btn");
+      const requestLetterChangeBtn = document.getElementById("request-letter-change-btn");
 
       const revRound = document.getElementById("rev-round");
       const revLetter = document.getElementById("rev-letter");
@@ -904,21 +950,32 @@
         return Boolean(meClient.id && room.hostId === meClient.id);
       }
 
-      function normalizeTr(text) {
-        return String(text || "").trim().toLocaleUpperCase("tr-TR");
+      // Türkçe harf duyarlı ve boşluk/tire duyarsız normalizasyon ("buzdolabı" === "buz dolabı")
+      function normalizeTrWord(text) {
+        return String(text || "")
+          .replace(/['’"`´.,\-_/\\()[\]{}!?:;+*=~^@#$%&|<>]/g, " ")
+          .replace(/\s+/g, "")
+          .trim()
+          .toLocaleUpperCase("tr-TR");
+      }
+
+      function normalizeTrFirstChar(text) {
+        const cleaned = String(text || "").trim().toLocaleUpperCase("tr-TR");
+        return cleaned.length > 0 ? cleaned.charAt(0) : "";
       }
 
       function evaluateRuleViolation(rawText, targetLetter) {
         const cleaned = String(rawText || "").trim();
-        if (!cleaned) {
+        const compacted = normalizeTrWord(cleaned);
+        if (!compacted) {
           return { ok: false, reason: "Boş bırakıldı" };
         }
-        const upper = normalizeTr(cleaned);
-        const target = normalizeTr(targetLetter);
-        if (upper.charAt(0) !== target) {
+        const firstCh = normalizeTrFirstChar(cleaned);
+        const target = normalizeTrFirstChar(targetLetter);
+        if (firstCh !== target) {
           return { ok: false, reason: target + " harfiyle başlamıyor" };
         }
-        if (cleaned.length < 2 || !/[A-ZÇĞİÖŞÜa-zçğıöşü]/.test(cleaned)) {
+        if (compacted.length < 2 || !/[A-ZÇĞİÖŞÜ]/.test(compacted)) {
           return { ok: false, reason: "Geçersiz yazım" };
         }
         return { ok: true, reason: "Kurala uygun" };
@@ -980,12 +1037,18 @@
         return roomRef.update(obj);
       }
 
-      function pickRandomLetter(used) {
+      function pickRandomLetter(used, currentLetter) {
+        const usedArr = Array.isArray(used) ? used : [];
         const free = LETTERS.filter(function (l) {
-          return (used || []).indexOf(l) === -1;
+          return usedArr.indexOf(l) === -1 && l !== currentLetter;
         });
-        const pool = free.length > 0 ? free : LETTERS;
-        return pool[Math.floor(Math.random() * pool.length)];
+        let pool = free;
+        if (pool.length === 0) {
+          pool = LETTERS.filter(function (l) { return l !== currentLetter; });
+        }
+        if (pool.length === 0) pool = LETTERS;
+        const salt = (Date.now() + Math.floor(Math.random() * 997)) % pool.length;
+        return pool[salt];
       }
 
       function pickBotWord(category, letter) {
@@ -999,7 +1062,6 @@
         return "";
       }
 
-      // Botların açık itiraz oylarına otomatik oy vermesini sağlar
       function syncBotDisputeVotes(currentDisputes, playersList) {
         if (!isHost() || !currentDisputes) return;
         const bots = (playersList || []).filter(function (p) { return p.isBot; });
@@ -1015,9 +1077,7 @@
 
           bots.forEach(function (bot) {
             if (!votes[bot.id]) {
-              // Botlar genelde gerçekçi/kurallı cevapları kabul eder, şüpheli durumlarda %40 reddeder
-              const pick = Math.random() < 0.4 ? "reject" : "accept";
-              patch["disputes/" + key + "/votes/" + bot.id] = pick;
+              patch["disputes/" + key + "/votes/" + bot.id] = Math.random() < 0.4 ? "reject" : "accept";
               hasChange = true;
             }
           });
@@ -1028,25 +1088,50 @@
         }
       }
 
+      function syncBotLetterChangeVotes(voteObj, playersList) {
+        if (!isHost() || !voteObj || !voteObj.active) return;
+        const bots = (playersList || []).filter(function (p) { return p.isBot; });
+        if (bots.length === 0) return;
+
+        const votes = voteObj.votes && typeof voteObj.votes === "object" ? voteObj.votes : {};
+        const patch = {};
+        let changed = false;
+
+        bots.forEach(function (bot) {
+          if (!votes[bot.id]) {
+            patch["letterChangeVote/votes/" + bot.id] = Math.random() < 0.65 ? "yes" : "no";
+            changed = true;
+          }
+        });
+
+        if (changed) {
+          pushUpdate(patch);
+        }
+      }
+
       // --- KURUCU TUR KONTROLÜ ---
-      function hostBeginRound(roundIndex, usedLetters) {
+      function hostBeginRound(roundIndex, usedLetters, overrideLetter) {
         if (!isHost()) return;
         stopTimer();
 
-        const nextLetter = pickRandomLetter(usedLetters);
-        const nextUsed = (usedLetters || []).concat([nextLetter]);
+        const chosenLetter = overrideLetter || pickRandomLetter(usedLetters, room.letter);
+        const baseUsed = Array.isArray(usedLetters) ? usedLetters.slice() : [];
+        if (baseUsed.indexOf(chosenLetter) === -1) {
+          baseUsed.push(chosenLetter);
+        }
         const nextSeq = (room.roundSeq || 0) + 1;
-        let sec = Number(room.duration) || 60;
+        const sec = Number(room.duration) || 60;
 
         pushUpdate({
           status: "playing",
           currentRound: roundIndex,
-          letter: nextLetter,
-          usedLetters: nextUsed,
+          letter: chosenLetter,
+          usedLetters: baseUsed,
           timeLeft: sec,
           finishedPlayers: {},
           answers: {},
           disputes: {},
+          letterChangeVote: null,
           roundSeq: nextSeq
         }).then(function () {
           timerHandle = setInterval(function () {
@@ -1070,12 +1155,14 @@
               bots.forEach(function (bot) {
                 const ans = {};
                 room.categories.forEach(function (cat) {
-                  ans[cat] = pickBotWord(cat, nextLetter);
+                  ans[cat] = pickBotWord(cat, chosenLetter);
                 });
                 botPatch["answers/" + bot.id] = ans;
                 botPatch["finishedPlayers/" + bot.id] = true;
               });
-              pushUpdate(botPatch);
+              pushUpdate(botPatch).then(function () {
+                checkAllFinishedAndAdvance();
+              });
             }, 3000);
           }
         });
@@ -1084,7 +1171,21 @@
       function hostEndRound() {
         if (!isHost() || room.status !== "playing") return;
         stopTimer();
-        pushUpdate({ status: "review", timeLeft: 0 });
+        pushUpdate({ status: "review", timeLeft: 0, letterChangeVote: null });
+      }
+
+      function checkAllFinishedAndAdvance() {
+        if (!isHost() || room.status !== "playing") return;
+        if (!room.players || room.players.length === 0) return;
+        const finishedIds = Object.keys(room.finishedPlayers || {}).filter(function (id) {
+          return Boolean(room.finishedPlayers[id]);
+        });
+        const allDone = room.players.every(function (p) {
+          return finishedIds.indexOf(p.id) !== -1;
+        });
+        if (allDone) {
+          hostEndRound();
+        }
       }
 
       function computeRoundScores() {
@@ -1104,7 +1205,7 @@
             if (rule.ok && !outcome.rejectedByMajority) {
               validList.push({
                 playerId: p.id,
-                norm: normalizeTr(raw)
+                norm: normalizeTrWord(raw)
               });
             }
           });
@@ -1237,6 +1338,34 @@
         letterNow.textContent = room.letter;
         timerNow.textContent = Math.max(0, Number(room.timeLeft) || 0) + "s";
 
+        if (isHost() && room.letterChangeVote && room.letterChangeVote.active) {
+          syncBotLetterChangeVotes(room.letterChangeVote, room.players);
+        }
+
+        // Harf değiştirme oylaması görünümü
+        if (room.letterChangeVote && room.letterChangeVote.active) {
+          letterVoteBox.classList.remove("hidden");
+          const votes = room.letterChangeVote.votes && typeof room.letterChangeVote.votes === "object"
+            ? room.letterChangeVote.votes
+            : {};
+          let yesCount = 0;
+          let noCount = 0;
+          Object.keys(votes).forEach(function (vid) {
+            if (votes[vid] === "yes") yesCount++;
+            else if (votes[vid] === "no") noCount++;
+          });
+          letterVoteText.textContent =
+            'Harf Değiştirme Oylaması ("' + room.letter + '") — Evet: ' + yesCount + ' | Hayır: ' + noCount;
+          const myChoice = votes[meClient.id] || "";
+          voteChangeYesBtn.classList.toggle("selected", myChoice === "yes");
+          voteChangeNoBtn.classList.toggle("selected", myChoice === "no");
+          applyLetterVoteBtn.classList.toggle("hidden", !isHost());
+          requestLetterChangeBtn.disabled = true;
+        } else {
+          letterVoteBox.classList.add("hidden");
+          requestLetterChangeBtn.disabled = false;
+        }
+
         const finishedIds = Object.keys(room.finishedPlayers || {}).filter(function (id) {
           return Boolean(room.finishedPlayers[id]);
         });
@@ -1285,14 +1414,16 @@
           const autoPatch = {};
           autoPatch["answers/" + meClient.id] = Object.assign({}, meClient.draft);
           autoPatch["finishedPlayers/" + meClient.id] = true;
-          pushUpdate(autoPatch);
+          pushUpdate(autoPatch).then(function () {
+            checkAllFinishedAndAdvance();
+          });
         }
 
         if (iAlreadyFinished) {
           durBtn.disabled = true;
           durBtn.textContent = "Sayfanı Bitirdin - Diğerleri Bekleniyor";
           roundStatusBanner.textContent =
-            "Sayfanı tamamladın (" + finishedIds.length + "/" + room.players.length + " oyuncu bitirdi). Diğerlerinin cevapları gizli tutuluyor.";
+            "Sayfanı tamamladın (" + finishedIds.length + "/" + room.players.length + " oyuncu bitirdi). Herkes bitirdiğinde puanlamaya geçilir.";
         } else {
           durBtn.disabled = false;
           durBtn.textContent = "DUR! (Sayfamı Bitirdim)";
@@ -1326,7 +1457,7 @@
             const outcome = getDisputeOutcome((room.disputes || {})[key]);
 
             if (rule.ok && !outcome.rejectedByMajority) {
-              const nw = normalizeTr(txt);
+              const nw = normalizeTrWord(txt);
               validNorms[nw] = (validNorms[nw] || 0) + 1;
             }
           });
@@ -1341,11 +1472,11 @@
             const key = p.id + "__" + cat;
             const dispute = (room.disputes || {})[key];
             const outcome = getDisputeOutcome(dispute);
-            const isSharedWord = rule.ok && !outcome.rejectedByMajority && validNorms[normalizeTr(txt)] > 1;
+            const isSharedWord = rule.ok && !outcome.rejectedByMajority && validNorms[normalizeTrWord(txt)] > 1;
 
             let pts = 0;
             if (rule.ok && !outcome.rejectedByMajority) {
-              pts = validNorms[normalizeTr(txt)] === 1 ? 10 : 5;
+              pts = validNorms[normalizeTrWord(txt)] === 1 ? 10 : 5;
             }
 
             const card = document.createElement("div");
@@ -1533,11 +1664,17 @@
             finishedPlayers: data.finishedPlayers && typeof data.finishedPlayers === "object" ? data.finishedPlayers : {},
             answers: data.answers && typeof data.answers === "object" ? data.answers : {},
             disputes: data.disputes && typeof data.disputes === "object" ? data.disputes : {},
+            letterChangeVote: data.letterChangeVote && typeof data.letterChangeVote === "object" ? data.letterChangeVote : null,
             roundSeq: Number(data.roundSeq) || 0
           };
 
           if (room.status === "lobby") renderLobby();
-          else if (room.status === "playing") renderPlay();
+          else if (room.status === "playing") {
+            renderPlay();
+            if (isHost()) {
+              checkAllFinishedAndAdvance();
+            }
+          }
           else if (room.status === "review") renderReview();
           else if (room.status === "ended") renderEnd();
         });
@@ -1591,6 +1728,7 @@
           finishedPlayers: {},
           answers: {},
           disputes: {},
+          letterChangeVote: null,
           roundSeq: 0
         };
 
@@ -1697,6 +1835,53 @@
         });
       });
 
+      requestLetterChangeBtn.addEventListener("click", function () {
+        if (room.status !== "playing" || !meClient.id) return;
+        if (room.letterChangeVote && room.letterChangeVote.active) return;
+        const initVotes = {};
+        initVotes[meClient.id] = "yes";
+        pushUpdate({
+          letterChangeVote: {
+            active: true,
+            votes: initVotes
+          }
+        });
+      });
+
+      voteChangeYesBtn.addEventListener("click", function () {
+        if (!room.letterChangeVote || !room.letterChangeVote.active || !meClient.id) return;
+        const patch = {};
+        patch["letterChangeVote/votes/" + meClient.id] = "yes";
+        pushUpdate(patch);
+      });
+
+      voteChangeNoBtn.addEventListener("click", function () {
+        if (!room.letterChangeVote || !room.letterChangeVote.active || !meClient.id) return;
+        const patch = {};
+        patch["letterChangeVote/votes/" + meClient.id] = "no";
+        pushUpdate(patch);
+      });
+
+      applyLetterVoteBtn.addEventListener("click", function () {
+        if (!isHost() || !room.letterChangeVote || !room.letterChangeVote.active) return;
+        const votes = room.letterChangeVote.votes && typeof room.letterChangeVote.votes === "object"
+          ? room.letterChangeVote.votes
+          : {};
+        let yesCount = 0;
+        let noCount = 0;
+        Object.keys(votes).forEach(function (vid) {
+          if (votes[vid] === "yes") yesCount++;
+          else if (votes[vid] === "no") noCount++;
+        });
+
+        if (yesCount > noCount) {
+          const newLetter = pickRandomLetter(room.usedLetters, room.letter);
+          hostBeginRound(room.currentRound, room.usedLetters, newLetter);
+        } else {
+          pushUpdate({ letterChangeVote: null });
+        }
+      });
+
       nextStepBtn.addEventListener("click", function () {
         if (!isHost()) return;
         hostApplyScoresAndNext();
@@ -1705,7 +1890,7 @@
       returnLobbyBtn.addEventListener("click", function () {
         if (!isHost()) return;
         stopTimer();
-        pushUpdate({ status: "lobby" });
+        pushUpdate({ status: "lobby", letterChangeVote: null });
       });
 
       leaveRoomBtn.addEventListener("click", function () {
